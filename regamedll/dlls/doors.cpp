@@ -908,6 +908,10 @@ void CRotDoor::Restart()
 	{
 		pev->angles = m_vecAngle1;
 	}
+
+	// Angles set without a move keep the absbox and PVS leaves of the last link;
+	// DoorGoDown does not move a door already at m_vecAngle1
+	UTIL_SetOrigin(pev, pev->origin);
 #endif
 
 	m_toggle_state = TS_AT_BOTTOM;
@@ -962,6 +966,12 @@ void CRotDoor::Spawn()
 #endif
 
 		pev->movedir = pev->movedir * -1;
+
+#ifdef REGAMEDLL_FIXES
+		// SET_MODEL linked the closed angles: relink, so the absbox and the PVS
+		// leaves the door is sent by follow the open ones
+		UTIL_SetOrigin(pev, pev->origin);
+#endif
 	}
 
 	m_toggle_state = TS_AT_BOTTOM;
